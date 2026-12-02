@@ -11,7 +11,9 @@
 -- when "Keep BoE items" is on and their quality is ticked. Forever has no Warband and no tracks. The options live in a window
 -- (ns.ToggleVendorSellConfig, Settings\SellConfig.lua) that the gear icon of this
 -- window and the one in Settings open. Below the sale list come the bag items of
--- the Delete List, deleted one per click by a second button.
+-- the Delete List, deleted one per click by a second button. With "Confirm trade
+-- warning" on, the game's "you can no longer trade this" popup of a tradable item
+-- is confirmed for the items of a sale run (the popup never gets to show).
 ------------------------------------------------------------------------
 local _, ns = ...
 
@@ -238,8 +240,23 @@ end)
 -- Selling: one item per tick, each checked against its slot first (the bags
 -- can change in between); the merchant closing stops the run.
 ------------------------------------------------------------------------
+local CONFIRM_EVENT = "MERCHANT_CONFIRM_TRADE_TIMER_REMOVAL"
+local CONFIRM_POPUP = "CONFIRM_MERCHANT_TRADE_TIMER_REMOVAL"
+
+-- The event is synchronous: it fires inside UseContainerItem with the item on the
+-- cursor, and the merchant window answers it with a popup whose OK sells that
+-- cursor item. Confirming here (and hiding the popup the merchant window just
+-- showed) happens in the same frame, so the popup is never drawn. Listened to
+-- only while our own sale runs; a manual sale at the vendor still asks.
+local function SetConfirmListening(on)
+    if not frame then return end
+    if on then pcall(frame.RegisterEvent, frame, CONFIRM_EVENT)   -- not every client knows the event
+    else pcall(frame.UnregisterEvent, frame, CONFIRM_EVENT) end
+end
+
 local function StopSelling()
     if selling then selling:Cancel(); selling = nil end
+    SetConfirmListening(false)
 end
 
 local function UpdateSellButton()
@@ -264,6 +281,7 @@ local function SellClick()
     local queue = {}
     for i = 1, n do queue[i] = items[i] end
 
+    SetConfirmListening(NightsFarmtrackerDB.vendorSellConfirmTrade == true)
     local i = 0
     selling = C_Timer.NewTicker(SELL_INTERVAL, function()
         i = i + 1
@@ -274,6 +292,7 @@ local function SellClick()
         end
         if i >= n then
             selling = nil
+            SetConfirmListening(false)
             Rebuild()   -- the bag events of the run were skipped (see the OnEvent handler)
         end
     end, n)
@@ -406,7 +425,15 @@ local function EnsureFrame()
 
     -- Registered only while the window is open
     -- A sale run changes the bags once per item; the list is rebuilt once at its end
-    frame:SetScript("OnEvent", function() if not selling then Rebuild() end end)
+    frame:SetScript("OnEvent", function(_, event)
+        if event == CONFIRM_EVENT then
+            if selling and CursorHasItem() then SellCursorItem() end
+            StaticPopup_Hide(CONFIRM_POPUP)
+            RunNextFrame(function() StaticPopup_Hide(CONFIRM_POPUP) end)   -- in case the merchant window's handler runs after ours
+        elseif not selling then
+            Rebuild()
+        end
+    end)
     frame:HookScript("OnShow", function(self) self:RegisterEvent("BAG_UPDATE_DELAYED") end)
     frame:HookScript("OnHide", function(self) self:UnregisterEvent("BAG_UPDATE_DELAYED") end)
 end

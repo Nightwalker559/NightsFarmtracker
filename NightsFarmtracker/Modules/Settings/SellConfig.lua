@@ -127,12 +127,13 @@ local function BuildSellConfig()
     local db = NightsFarmtrackerDB
     local off = SellListOff()
 
-    -- Checkbox on db[key] (on unless switched off), then the next row's y and the row
-    local function option(y, label, key, tip, onSet)
+    -- Checkbox on db[key] (on unless switched off, or off unless switched on with
+    -- optIn), then the next row's y and the row
+    local function option(y, label, key, tip, onSet, optIn)
         local row = checkboxPool.acquire(pop)
         sellCfgRows[#sellCfgRows + 1] = row
         ConfigureCheckbox(row, label, y,
-            function() return db[key] ~= false end,
+            function() if optIn then return db[key] == true end return db[key] ~= false end,
             function(v)
                 db[key] = v
                 if onSet then onSet(v) end
@@ -169,6 +170,8 @@ local function BuildSellConfig()
 
     y = option(y, string.format(ns.L["vendor_sell_protect"], ns.VENDOR_SELL_PROTECT_MAX), "vendorSellProtect",
         string.format(ns.L["vendor_sell_protect_tip"], ns.VENDOR_SELL_PROTECT_MAX))
+    y = option(y, ns.L["vendor_sell_confirm_trade"], "vendorSellConfirmTrade",
+        ns.L["vendor_sell_confirm_trade_tip"], nil, true)
     pop:SetHeight(-y + 4)
 
     -- the pick window dims or lights up with the option it belongs to
