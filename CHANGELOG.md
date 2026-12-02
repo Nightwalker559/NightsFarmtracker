@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1
+
+### New
+
+- Sell List: option "Auto-confirm trade warning" (off by default) confirms the game's "can no longer be traded" prompt for tradable items during a sale run, so the prompt never appears; selling by hand still asks
+
 ## 1.9.0
 
 ### Changed
