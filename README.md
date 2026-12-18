@@ -13,8 +13,8 @@ For World of Warcraft: Midnight (12.1 and 12.1.5). English and German. Optional:
 ## Features
 
 - **No setup.** Loot is detected automatically. `/nft` or the minimap button opens one compact window with the total, session timer and gold rate.
-- **Real values.** Every item is worth the higher of its AH and vendor price. Bind-on-Pickup, Warbound and filtered items always use the vendor price.
-- **Clear lists.** Categories you can collapse, sorted by value, with reagent quality tiers, scaling gear per item level and directly looted gold shown separately. Optional split of trade goods and equipment, or all junk merged into one row.
+- **Prices.** Every item is worth the higher of its AH and vendor price. Bind-on-Pickup, Warbound and filtered items always use the vendor price.
+- **Lists.** Categories you can collapse, sorted by value, with reagent quality tiers, scaling gear per item level and directly looted gold shown separately. Optional split of trade goods and equipment, or all junk merged into one row.
 - **Session limit or item goals.** Count down a fixed time, or set goals per item; the bars show progress and the session pauses when a goal is reached.
 - **History and export.** Sessions are saved per day and month, account-wide, and can be exported as JSON (`/nft export`). *Compact mode* folds old months to keep the saved data small.
 - **Profiles and themes.** Switchable profiles, 16 color themes plus your own color.
